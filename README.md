@@ -2,7 +2,7 @@
 
 roadtoycmu
 
-> **Live link:** _TODO: add Vercel URL_
+> **Live link:** https://mystics-smart-npc.vercel.app  (start at [/playground](https://mystics-smart-npc.vercel.app/playground))
 > **Demo video:** _TODO: add link (Google Drive: "Anyone with the link: Viewer")_
 
 **One line:** an AI harness that gives game NPCs character. They size you up as a stranger, take offence, back off when cornered, and remember what you did. It works as a mod for existing games (Minecraft), in small games built from scratch, and in a simulation lab that tests both for bugs and bias.
