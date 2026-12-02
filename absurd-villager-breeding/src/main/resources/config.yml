@@ -1,0 +1,8 @@
+# ABSURD VILLAGER BREEDING
+# Base URL of the mystics Smart NPC site. The plugin POSTs to {apiUrl}/api/villagers/breed
+apiUrl: "https://mystics-smart-npc.vercel.app"
+requestTimeoutSeconds: 20
+# Seconds each speech bubble stays up, and the gap between lines.
+bubbleSeconds: 3.5
+# Ancestor generations sent to the API to work out how the parents are related.
+generations: 6

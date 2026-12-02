@@ -10,3 +10,5 @@ export { PRESET_NPCS, SAMPLE_PLAYER } from './presets';
 export { createNpcBrain, openAICompatible, type NpcBrain, type NpcBrainOptions } from './brain';
 export { applyEvent } from './memory';
 export { type ChatMessage } from './llm';
+export { kinship, type FamilyMember, type Kinship, type Sex } from './family';
+export { breedConversation, type BreedChat, type BreedLine } from './breedChat';

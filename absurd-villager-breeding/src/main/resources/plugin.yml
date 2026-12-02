@@ -1,0 +1,14 @@
+name: AbsurdVillagerBreeding
+version: '${version}'
+main: dev.mystics.avb.AbsurdVillagerBreeding
+api-version: '26.3'
+description: Villagers get a sex, a family tree and increasingly absurd conversations when they breed. Powered by the mystics Smart NPC library.
+authors: [mystics]
+commands:
+  avb:
+    description: ABSURD VILLAGER BREEDING commands
+    usage: /avb <tree|sex male|sex female|reload>
+    permission: avb.use
+permissions:
+  avb.use:
+    default: op
