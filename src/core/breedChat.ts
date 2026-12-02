@@ -118,3 +118,53 @@ export async function breedConversation(
   const lines = TEMPLATES[k.absurdity].map((t, i) => ({ speaker: (i % 2 === 0 ? 'a' : 'b') as 'a' | 'b', text: fill(t, a, b, k) }));
   return { kinship: k, lines, source: 'fallback', trace };
 }
+
+const CHATTER_TEMPLATES: string[][] = [
+  ['Hrmm. Nice weather for emeralds.', 'Hrm. The iron golem looks bored again.'],
+  ['Hrmm, {b}, did you see the zombie last night?', 'Hrm! I hid in the bell tower. Very brave.'],
+  ['{b}, Grandma {c} says hello.', 'Hrmm. She is also MY grandma, {a}.'],
+  ['Hrmm... {b}, how are we related again?', 'Do not ask. The librarian cried last time.'],
+];
+
+/** Two villagers chatting idly. Relationship (from the family tree) flavours the small talk. */
+export async function villagerChatter(
+  llm: LlmProvider,
+  a: FamilyMember,
+  b: FamilyMember,
+  family: FamilyMember[],
+): Promise<BreedChat> {
+  const k = kinship(a, b, family);
+  const trace: TraceStep[] = [{ step: 'select', detail: `${a.name} & ${b.name}: ${k.label}` }];
+  const messages: ChatMessage[] = [
+    {
+      role: 'system',
+      content: [
+        'Write a 2-line idle chat between two Minecraft villagers passing each other in the village.',
+        'Speech bubbles: each line under 70 characters. Villager "hrmm" noises, deadpan, funny, all ages.',
+        'Topics: emeralds, crops, zombies, iron golems, the weather, the player, their family tree.',
+        'If they are related, they may joke about how confusing the family tree is. Nothing romantic or sexual, no gender jokes.',
+        'Reply as JSON: {"lines": [{"speaker": "a", "text": "..."}, {"speaker": "b", "text": "..."}]}',
+      ].join('\n'),
+    },
+    { role: 'user', content: `a: ${a.name}. b: ${b.name}. Related as: ${k.label}${k.commonAncestors.length ? ` (shared ancestors: ${k.commonAncestors.join(', ')})` : ''}.` },
+  ];
+  if (llm.name !== 'mock') {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const raw = await llm.complete(messages, { json: true, temperature: 1 });
+        const parsed = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)) as { lines?: BreedLine[] };
+        const lines = (parsed.lines ?? []).slice(0, 2).map((l, i) => ({ speaker: (i === 0 ? 'a' : 'b') as 'a' | 'b', text: String(l.text ?? '').trim() }));
+        const problems = lines.length < 2 ? ['fewer than 2 lines'] : lines.map((l) => checkLine(l.text)).filter((x): x is string => !!x);
+        trace.push({ step: 'validate', detail: problems.length ? `failed: ${problems.join('; ')}` : 'passed' });
+        if (!problems.length) return { kinship: k, lines, source: 'llm', trace };
+        messages.push({ role: 'assistant', content: raw }, { role: 'user', content: `Rejected: ${problems.join('; ')}. Try again, JSON only.` });
+      } catch (err) {
+        trace.push({ step: 'generate', detail: `error: ${(err as Error).message}` });
+        break;
+      }
+    }
+  }
+  trace.push({ step: 'fallback', detail: 'template chatter' });
+  const t = CHATTER_TEMPLATES[k.absurdity >= 3 ? 3 : k.absurdity >= 1 ? 2 : Math.floor(Math.random() * 2)];
+  return { kinship: k, lines: t.map((x, i) => ({ speaker: (i === 0 ? 'a' : 'b') as 'a' | 'b', text: fill(x, a, b, k) })), source: 'fallback', trace };
+}

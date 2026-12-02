@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { FamilyMember } from '@/core/family';
+import Customise from './Customise';
 
 interface Chat {
   kinship: { label: string; absurdity: number; commonAncestors: string[]; babyFacts: string[] };
@@ -160,21 +161,21 @@ export default function AbsurdVillagers() {
           <div className="mt-6 border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
             <h2 className="font-semibold">Get the Minecraft mods</h2>
             <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-              Paper 26.3 plugin. Drop the jar into <code>plugins/</code>; villagers get names, ♂/♀ and a saved family tree, and
-              <code> /avb tree</code> shows a villager&apos;s parents and grandparents.
+              Paper 26.3 plugin or Forge 26.3 mod. Villagers get names, ♂/♀ and a saved family tree; breeding conversations,
+              villagers chatting with each other, and you can talk to a villager by typing in chat near it. Hit one and it punches back.
             </p>
             <a
               className="mt-2 inline-block text-amber-600 underline"
-              href="https://github.com/visheshdahiyaofficial/mystics_RTY/raw/main/absurd-villager-breeding/release/AbsurdVillagerBreeding-0.1.0.jar"
+              href="https://github.com/visheshdahiyaofficial/mystics_RTY/raw/main/absurd-villager-breeding/release/AbsurdVillagerBreeding-0.2.0.jar"
             >
-              Download AbsurdVillagerBreeding-0.1.0.jar
+              Download AbsurdVillagerBreeding-0.2.0.jar
             </a>
             <span className="text-zinc-500"> (Paper) · </span>
             <a className="text-amber-600 underline" href="https://github.com/visheshdahiyaofficial/mystics_RTY/tree/main/absurd-villager-breeding">source</a>
             <br />
             <a
               className="mt-1 inline-block text-amber-600 underline"
-              href="https://github.com/visheshdahiyaofficial/mystics_RTY/raw/main/absurd-villager-breeding-forge/release/AbsurdVillagerBreeding-Forge-26.3-0.1.0.jar"
+              href="https://github.com/visheshdahiyaofficial/mystics_RTY/raw/main/absurd-villager-breeding-forge/release/AbsurdVillagerBreeding-Forge-26.3-0.2.0.jar"
             >
               Download the Forge 26.3 mod
             </a>
@@ -183,6 +184,7 @@ export default function AbsurdVillagers() {
           </div>
         </aside>
       </div>
+      <Customise />
     </main>
   );
 }

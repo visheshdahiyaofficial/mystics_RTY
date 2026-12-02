@@ -6,9 +6,17 @@ Villagers get a name and a sex (♂/♀) shown on their name tag. Only a male an
 
 Try it without Minecraft: https://mystics-smart-npc.vercel.app/absurd-villagers
 
+## Features (0.2.0)
+
+- **Speech bubbles** over villagers' heads for every line.
+- **Talk to villagers:** type in chat while looking at or standing next to a villager; it answers through the Smart NPC engine (`/api/npc/react`).
+- **Villagers chat with each other** every `chatterEverySeconds` (`/api/villagers/chatter`), flavoured by how they're related.
+- **Fists:** hit a villager (or make it angry in chat) and it punches back (`fists`, `fistDamage`).
+- **Customise on the website:** https://mystics-smart-npc.vercel.app/absurd-villagers → *Customise your mod* downloads a ready config for either jar.
+
 ## Install
 
-Forge **26.3** (66.x), Java 25. Put [`release/AbsurdVillagerBreeding-Forge-26.3-0.1.0.jar`](release/AbsurdVillagerBreeding-Forge-26.3-0.1.0.jar) in `mods/`. It works on single-player and dedicated servers (all logic is server-side).
+Forge **26.3** (66.x), Java 25. Put [`release/AbsurdVillagerBreeding-Forge-26.3-0.2.0.jar`](release/AbsurdVillagerBreeding-Forge-26.3-0.2.0.jar) in `mods/`. It works on single-player and dedicated servers (all logic is server-side).
 Use a different API server with `-Dabsurdvillagers.api=http://localhost:3000`.
 
 ## Build

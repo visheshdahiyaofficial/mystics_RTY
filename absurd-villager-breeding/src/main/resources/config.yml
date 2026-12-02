@@ -6,3 +6,16 @@ requestTimeoutSeconds: 20
 bubbleSeconds: 3.5
 # Ancestor generations sent to the API to work out how the parents are related.
 generations: 6
+# --- Chat & behaviour (also editable on the website: /absurd-villagers -> Customise) ---
+# Players can talk to the villager they look at by typing in chat.
+playerChat: true
+# Villagers near players chat among themselves every N seconds.
+chatterEverySeconds: 40
+chatterRadius: 6
+# Villagers punch back when hit (and when a chat makes them angry).
+fists: true
+fistDamage: 2.0
+bravery: 0.6
+personality: "deadpan, says hrmm a lot, gossips about the family tree"
+# Leave empty to use the built-in names.
+names: []

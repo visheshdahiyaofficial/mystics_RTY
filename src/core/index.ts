@@ -11,4 +11,4 @@ export { createNpcBrain, openAICompatible, type NpcBrain, type NpcBrainOptions }
 export { applyEvent } from './memory';
 export { type ChatMessage } from './llm';
 export { kinship, type FamilyMember, type Kinship, type Sex } from './family';
-export { breedConversation, type BreedChat, type BreedLine } from './breedChat';
+export { breedConversation, villagerChatter, type BreedChat, type BreedLine } from './breedChat';

@@ -20,6 +20,9 @@ import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityBreedEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -60,6 +63,8 @@ public final class AbsurdVillagerBreeding extends JavaPlugin implements Listener
         // Give every loaded villager a sex and a name tag, a few at a time.
         getServer().getScheduler().runTaskTimer(this, () -> Bukkit.getWorlds().forEach(w ->
                 w.getEntitiesByClass(Villager.class).forEach(this::ensure)), 40L, 100L);
+        long chatter = Math.max(5, getConfig().getLong("chatterEverySeconds", 40)) * 20L;
+        getServer().getScheduler().runTaskTimer(this, this::chatterTick, chatter, chatter);
         getLogger().info("ABSURD VILLAGER BREEDING ready -> " + apiUrl() + "/api/villagers/breed");
     }
 
@@ -78,7 +83,8 @@ public final class AbsurdVillagerBreeding extends JavaPlugin implements Listener
             pdc.set(sexKey, PersistentDataType.STRING, sex);
         }
         if (name == null) {
-            name = NAMES.get(ThreadLocalRandom.current().nextInt(NAMES.size()));
+            List<String> names = getConfig().getStringList("names").isEmpty() ? NAMES : getConfig().getStringList("names");
+            name = names.get(ThreadLocalRandom.current().nextInt(names.size()));
             pdc.set(nameKey, PersistentDataType.STRING, name);
         }
         Component tag = Component.text(name + " ", NamedTextColor.WHITE).append(
@@ -185,6 +191,158 @@ public final class AbsurdVillagerBreeding extends JavaPlugin implements Listener
             long life = Math.round(getConfig().getDouble("bubbleSeconds", 3.5) * 20);
             Bukkit.getScheduler().runTaskLater(this, td::remove, life);
         }, delayTicks);
+    }
+
+
+    // ---------- players talk to villagers ----------
+
+    /** Type in chat while looking at (or standing next to) a villager to talk to it. */
+    @EventHandler
+    public void onChat(AsyncChatEvent e) {
+        if (!getConfig().getBoolean("playerChat", true)) return;
+        String text = PlainTextComponentSerializer.plainText().serialize(e.message()).trim();
+        Player p = e.getPlayer();
+        Bukkit.getScheduler().runTask(this, () -> {
+            Villager v = p.getTargetEntity(6) instanceof Villager tv ? tv : nearestVillager(p, 4);
+            if (v != null) npcReact(p, v, "talk", text);
+        });
+    }
+
+    /** Player hits a villager: it reacts, and (if enabled) punches back with its fists. */
+    @EventHandler(ignoreCancelled = true)
+    public void onHit(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Villager v) || !(e.getDamager() instanceof Player p)) return;
+        npcReact(p, v, "hit", null);
+        if (getConfig().getBoolean("fists", true)) {
+            Bukkit.getScheduler().runTaskLater(this, () -> punch(v, p), 8L);
+        }
+    }
+
+    private void punch(Villager v, Player p) {
+        if (!v.isValid() || !p.isOnline() || v.getLocation().distanceSquared(p.getLocation()) > 9) return;
+        v.lookAt(p);
+        v.swingMainHand();
+        p.damage(getConfig().getDouble("fistDamage", 2.0), v);
+        p.setVelocity(p.getLocation().toVector().subtract(v.getLocation().toVector()).normalize().multiply(0.4).setY(0.3));
+    }
+
+    private Villager nearestVillager(Player p, double radius) {
+        Villager best = null;
+        double bestD = radius * radius;
+        for (Entity en : p.getNearbyEntities(radius, radius, radius)) {
+            if (en instanceof Villager v && v.getLocation().distanceSquared(p.getLocation()) < bestD) {
+                best = v;
+                bestD = v.getLocation().distanceSquared(p.getLocation());
+            }
+        }
+        return best;
+    }
+
+    /** Ask the Smart NPC engine (/api/npc/react) how this villager reacts, show it as a bubble. */
+    private void npcReact(Player p, Villager v, String type, String text) {
+        FamilyStore.Member m = ensure(v);
+        JsonObject npc = new JsonObject();
+        npc.addProperty("id", "avb-" + m.id());
+        npc.addProperty("name", m.name());
+        npc.addProperty("role", "villager (" + v.getProfession().getKey().getKey() + ")");
+        npc.addProperty("personality", getConfig().getString("personality", "deadpan, says hrmm a lot, gossips about the family tree"));
+        JsonObject traits = new JsonObject();
+        traits.addProperty("bravery", getConfig().getDouble("bravery", 0.6));
+        traits.addProperty("friendliness", 0.6);
+        traits.addProperty("greed", 0.5);
+        npc.add("traits", traits);
+        JsonArray reactions = new JsonArray();
+        for (String r : List.of("stranger", "offensive", "defensive", "friendly", "grateful", "suspicious", "fearful", "trade", "rival", "curious", "farewell", "recognition")) reactions.add(r);
+        npc.add("enabledReactions", reactions);
+        npc.addProperty("worldContext", "A Minecraft village where everyone is somehow related.");
+        JsonObject player = new JsonObject();
+        player.addProperty("id", p.getUniqueId().toString());
+        player.addProperty("name", p.getName());
+        player.addProperty("level", p.getLevel());
+        player.addProperty("health", Math.max(0.1, p.getHealth()));
+        player.addProperty("maxHealth", 20);
+        player.addProperty("reputation", 0);
+        player.addProperty("armorTier", 0);
+        var held = p.getInventory().getItemInMainHand().getType();
+        if (!held.isAir()) player.addProperty("heldItem", held.getKey().getKey());
+        player.add("stats", new JsonObject());
+        player.add("recentActions", new JsonArray());
+        JsonObject event = new JsonObject();
+        event.addProperty("type", type);
+        if (text != null && !text.isEmpty()) event.addProperty("text", text.length() > 280 ? text.substring(0, 280) : text);
+        JsonObject body = new JsonObject();
+        body.add("npc", npc);
+        body.add("player", player);
+        body.add("event", event);
+        body.addProperty("worldId", "avb-" + v.getWorld().getName());
+        UUID vid = v.getUniqueId(), pid = p.getUniqueId();
+        post("/api/npc/react", body, res -> {
+            Entity ev = Bukkit.getEntity(vid);
+            Player pl = Bukkit.getPlayer(pid);
+            if (!(ev instanceof Villager xv) || res == null) return;
+            bubble(xv, res.get("line").getAsString(), NamedTextColor.WHITE, 0);
+            String reaction = res.get("reaction").getAsString();
+            if (pl != null && "talk".equals(type) && getConfig().getBoolean("fists", true)
+                    && (reaction.equals("offensive") || reaction.equals("rival"))) {
+                Bukkit.getScheduler().runTaskLater(this, () -> punch(xv, pl), 20L);
+            }
+        });
+    }
+
+    // ---------- villagers talk among themselves ----------
+
+    private void chatterTick() {
+        double r = getConfig().getDouble("chatterRadius", 6);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            List<Villager> near = p.getNearbyEntities(24, 12, 24).stream()
+                    .filter(en -> en instanceof Villager).map(en -> (Villager) en).toList();
+            for (Villager a : near) {
+                Villager b = near.stream().filter(o -> o != a && o.getLocation().distanceSquared(a.getLocation()) < r * r).findAny().orElse(null);
+                if (b == null) continue;
+                FamilyStore.Member ma = ensure(a), mb = ensure(b);
+                Map<String, FamilyStore.Member> tree = new HashMap<>(family.withAncestors(ma.id(), 6));
+                tree.putAll(family.withAncestors(mb.id(), 6));
+                JsonObject body = new JsonObject();
+                body.add("a", json(ma));
+                body.add("b", json(mb));
+                JsonArray fam = new JsonArray();
+                tree.values().forEach(m -> fam.add(json(m)));
+                body.add("family", fam);
+                UUID ida = a.getUniqueId(), idb = b.getUniqueId();
+                post("/api/villagers/chatter", body, res -> {
+                    if (res == null || !(Bukkit.getEntity(ida) instanceof Villager xa) || !(Bukkit.getEntity(idb) instanceof Villager xb)) return;
+                    long gap = Math.round(getConfig().getDouble("bubbleSeconds", 3.5) * 20);
+                    int i = 0;
+                    for (JsonElement el : res.getAsJsonArray("lines")) {
+                        JsonObject line = el.getAsJsonObject();
+                        bubble("a".equals(line.get("speaker").getAsString()) ? xa : xb, line.get("text").getAsString(), NamedTextColor.GRAY, i++ * gap);
+                    }
+                });
+                return; // one conversation per tick per player keeps it readable
+            }
+        }
+    }
+
+    /** POST JSON to the Smart NPC site; callback runs on the main thread with the response (or null). */
+    private void post(String path, JsonObject body, java.util.function.Consumer<JsonObject> done) {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(apiUrl() + path))
+                .timeout(Duration.ofSeconds(getConfig().getInt("requestTimeoutSeconds", 20)))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+                .build();
+        http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((res, err) ->
+                Bukkit.getScheduler().runTask(this, () -> {
+                    if (err != null || res.statusCode() / 100 != 2) {
+                        getLogger().warning("Smart NPC API " + path + " unavailable: " + (err != null ? err : "HTTP " + res.statusCode()));
+                        done.accept(null);
+                        return;
+                    }
+                    try {
+                        done.accept(JsonParser.parseString(res.body()).getAsJsonObject());
+                    } catch (Exception ex) {
+                        getLogger().warning("Bad response from " + path + ": " + ex);
+                    }
+                }));
     }
 
     private static JsonObject json(FamilyStore.Member m) {
