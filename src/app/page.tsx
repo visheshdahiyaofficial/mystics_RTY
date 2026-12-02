@@ -16,7 +16,7 @@ export default function Home() {
       <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Smart NPC harness</h1>
       <p className="mt-4 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
         NPCs that size you up as a stranger, take offence, back off when cornered and remember what you did.
-        Rules pick the reaction from your stats and history; a Llama model writes the line; guardrails check it.
+        Rules pick the reaction from your stats and history; an open-weight AI model on Groq writes the line; guardrails check it.
       </p>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">

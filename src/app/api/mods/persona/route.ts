@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { resolveGroqModel } from '@/core/groqModels';
+import { reasoningParams, resolveGroqModel } from '@/core/groqModels';
 import type { NpcPersona } from '@/core/types';
 import { checkPrompt, validatePersona } from '@/app/mods/_lib/persona';
 import { ALL_REACTIONS } from '@/app/mods/_lib/minecraft';
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model, messages, temperature: 0.8, max_tokens: 500, response_format: { type: 'json_object' },
+          model, messages, temperature: 0.8, max_tokens: 1200, ...reasoningParams(model), response_format: { type: 'json_object' },
         }),
         signal: AbortSignal.timeout(15_000),
       });

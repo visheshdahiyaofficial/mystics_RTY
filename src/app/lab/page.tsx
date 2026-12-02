@@ -113,9 +113,9 @@ export default function LabPage() {
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={useLlama} onChange={(e) => setUseLlama(e.target.checked)} />
-            Use Llama (calls /api/npc/react; free tier, slower)
+            Use the live AI model (calls /api/npc/react; free tier, slower)
           </label>
-          <span className="text-xs text-slate-400">{useLlama ? 'Llama mode runs a smaller set (3 archetypes, 4 identities).' : 'Mock mode: the real Smart NPC engine (rules, guardrails, memory) offline, with template lines instead of Llama. No API calls.'} ≈{estCalls} calls</span>
+          <span className="text-xs text-slate-400">{useLlama ? 'Live AI mode runs a smaller set (3 archetypes, 4 identities).' : 'Mock mode: the real Smart NPC engine (rules, guardrails, memory) offline, with template lines instead of Llama. No API calls.'} ≈{estCalls} calls</span>
           <button onClick={run} disabled={running || 'error' in parsed} className="ml-auto rounded bg-emerald-600 px-4 py-2 text-sm font-semibold hover:bg-emerald-500 disabled:opacity-50">
             {running ? 'Running…' : 'Run simulation'}
           </button>

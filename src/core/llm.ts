@@ -1,4 +1,4 @@
-import { resolveGroqModel } from './groqModels';
+import { reasoningParams, resolveGroqModel } from './groqModels';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
@@ -48,7 +48,8 @@ class OpenAICompatible implements LlmProvider {
           model: this.model,
           messages,
           temperature: opts.temperature ?? 0.8,
-          max_tokens: 160,
+          max_tokens: 600,
+          ...reasoningParams(this.model),
           ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
         }),
       });

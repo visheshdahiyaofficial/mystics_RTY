@@ -1,6 +1,6 @@
 // Minimal server-side client for an OpenAI-compatible chat API (Groq free tier by default).
 // Never import this from client components: it reads the API key from the environment.
-import { resolveGroqModel } from '../core/groqModels';
+import { reasoningParams, resolveGroqModel } from '../core/groqModels';
 export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
 
 export function llmConfigured() {
@@ -17,7 +17,7 @@ export async function chatJson(messages: ChatMessage[], opts: { temperature?: nu
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model, messages, temperature: opts.temperature ?? 0.7, max_tokens: opts.maxTokens ?? 3000,
+      model, messages, temperature: opts.temperature ?? 0.7, max_tokens: opts.maxTokens ?? 3000, ...reasoningParams(model),
       response_format: { type: 'json_object' },
     }),
     signal: AbortSignal.timeout(45_000),

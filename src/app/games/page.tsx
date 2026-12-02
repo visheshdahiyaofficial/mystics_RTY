@@ -84,7 +84,7 @@ export default function GamesPage() {
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">Game Builder</h1>
-          <p className="text-sm text-slate-400">Describe a small game. Llama writes a GameSpec, we check it (schema + BFS reachability) and retry with the errors, then you play it with Smart NPCs.</p>
+          <p className="text-sm text-slate-400">Describe a small game. An AI model writes a GameSpec, we check it (schema + BFS reachability) and retry with the errors, then you play it with Smart NPCs.</p>
         </div>
         <nav className="flex gap-3 text-sm"><Link href="/lab" className="text-emerald-400 hover:underline">Simulation Lab →</Link></nav>
       </header>
@@ -142,7 +142,7 @@ export default function GamesPage() {
             <label className="ml-auto flex items-center gap-2 text-xs">
               NPC brain:
               <select value={mode} onChange={(e) => setMode(e.target.value as 'live' | 'mock')} className="rounded border border-slate-700 bg-slate-900 px-2 py-1">
-                <option value="live">Live: /api/npc/react (rules + Llama)</option>
+                <option value="live">Live: /api/npc/react (rules + AI model)</option>
                 <option value="mock">Offline: real engine, template lines</option>
               </select>
             </label>

@@ -215,7 +215,7 @@ export default function Playground() {
                       <span className="font-semibold">{npc.name}</span>
                       <span className={`rounded px-1.5 py-0.5 font-medium ${toneClass(l.res.reaction)}`}>{l.res.reaction}</span>
                       {l.res.action !== 'none' && <span className="rounded bg-zinc-200 px-1.5 py-0.5 dark:bg-zinc-800">action: {l.res.action}</span>}
-                      <span className="text-zinc-400">{l.res.source === 'llm' ? 'Llama' : 'template'}</span>
+                      <span className="text-zinc-400">{l.res.source === 'llm' ? 'AI model' : 'template'}</span>
                     </div>
                     <p className="mt-1">{l.res.line}</p>
                   </div>

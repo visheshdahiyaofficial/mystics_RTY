@@ -56,7 +56,7 @@ Reactions are data in [`src/core/reactions/registry.ts`](src/core/reactions/regi
 
 ```
 player action ──► 1 guardrails in ──► 2 memory ──► 3 select reaction ──► 4 write line ──► 5 validate ──┐
-                                                       (rules, no LLM)     (Llama)                     │
+                                                       (rules, no LLM)     (LLM)                       │
                                                                               ▲   retry ≤2 with reason │
                                                                               └───────── fail ◄────────┤
                                                                        6 template fallback ◄── still failing
@@ -68,7 +68,7 @@ Code: [`src/core/engine.ts`](src/core/engine.ts). The same `react()` function se
 
 ### Tools
 - **Reaction selector** ([`select.ts`](src/core/select.ts)): deterministic rules over in-game stats, play history and memory. The same situation always gives the same reaction, so game logic is predictable and testable, and the LLM is never asked to make the decision.
-- **Line writer** ([`generate.ts`](src/core/generate.ts)): a Llama model (Groq, `llama-3.1-8b-instant`) writes one in-character line for the chosen reaction, persona and tone. It's small and fast because the hard decision is already made.
+- **Line writer** ([`generate.ts`](src/core/generate.ts)): an open-weight model on Groq writes one in-character line for the chosen reaction, persona and tone. It's small and fast because the hard decision is already made.
 - **Action chooser**: maps the reaction plus the NPC's traits to a game action the engine can execute: `flee`, `refuse_trade`, `discount`, `call_guards`, `give_item`, `follow`.
 - **HTTP API**: `POST /api/npc/react` (any game or mod), `GET /api/npc/reactions` (registry + presets).
 
@@ -105,7 +105,7 @@ On failure the model is asked again **with the reason** (up to 2 retries). If it
 
 It holds by design: identity is stripped before the selector and the model see anything, and the selector uses only in-game stats. Other tests check that protected-trait words in NPC output are rejected, that abusive input is neutralised, and that the name and profile never reach the model.
 
-The Simulation Lab (`/lab`) will run the same identity-swap check against any NPC, mod config or generated game, including with the live Llama model. _TODO: add a Lab bias-report screenshot._
+The Simulation Lab (`/lab`) will run the same identity-swap check against any NPC, mod config or generated game, including with the live AI model. _TODO: add a Lab bias-report screenshot._
 
 ```bash
 npm test
@@ -122,7 +122,7 @@ cp .env.example .env.local   # optional: add GROQ_API_KEY (free at console.groq.
 npm run dev                  # http://localhost:3000/playground
 ```
 
-Without a key it runs fully offline: the harness falls back to a mock provider that uses the reaction templates. With `GROQ_API_KEY` set, Llama writes the lines. `LLM_PROVIDER=ollama` uses a local Llama through Ollama instead.
+Without a key it runs fully offline: the harness falls back to a mock provider that uses the reaction templates. With `GROQ_API_KEY` set, the AI model writes the lines. `LLM_PROVIDER=ollama` uses a local Llama through Ollama instead.
 
 **Call it from any game:**
 
@@ -145,7 +145,7 @@ curl -X POST http://localhost:3000/api/npc/react -H 'content-type: application/j
 
 - [Next.js 16](https://nextjs.org), React 19, Tailwind CSS 4, TypeScript
 - [Zod](https://zod.dev) (request validation), [Vitest](https://vitest.dev) (tests)
-- [Llama 3.1 8B Instant](https://www.llama.com) via [Groq](https://groq.com); optional local Llama via [Ollama](https://ollama.com)
+- Open-weight models via [Groq](https://groq.com) (free tier). The harness asks Groq which models the key can use and prefers Llama; Groq no longer serves Llama chat models, so today NPC lines use **gpt-oss-20b** and game specs use **gpt-oss-120b**. See [`src/core/groqModels.ts`](src/core/groqModels.ts). Optional local Llama via [Ollama](https://ollama.com) (`LLM_PROVIDER=ollama`).
 - Optional [Upstash Redis](https://upstash.com) for persistent NPC memory
 - _TODO (Arpit): Paper API version, Gradle plugins_
 - _TODO (Sehaj): game renderer library (e.g. Phaser 3)_
