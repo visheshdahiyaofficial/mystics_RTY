@@ -147,16 +147,16 @@ export function selectReaction(
           wanted = 'fearful';
           reasons.push('timid NPC meets a very dangerous-looking stranger');
         }
-      } else if (m!.fear > 40) {
+      } else if (m!.fear > 30) {
         wanted = 'fearful';
         reasons.push(`fear is high (${m!.fear})`);
-      } else if (m!.trust < -30) {
-        wanted = bravery > 0.6 && m!.respect < -20 ? 'rival' : 'suspicious';
+      } else if (m!.trust < -15) {
+        wanted = bravery > 0.6 && m!.respect < -15 ? 'rival' : 'suspicious';
         reasons.push(`trust is low (${m!.trust})`);
       } else if (m!.trust > 40) {
         wanted = 'friendly';
         reasons.push(`trust is high (${m!.trust})`);
-      } else if (player.heldItem && RARE.test(player.heldItem)) {
+      } else if (m!.trust >= 0 && player.heldItem && RARE.test(player.heldItem)) {
         wanted = 'curious';
         reasons.push(`player is holding something rare (${player.heldItem})`);
       } else if (m!.interactions >= 2) {
