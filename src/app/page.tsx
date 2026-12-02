@@ -5,6 +5,7 @@ const TOOLS = [
   { href: '/playground', title: 'NPC Playground', body: 'Meet an NPC, then talk, trade, gift, insult, hit or threaten them. Watch the reaction, memory and harness trace.' },
   { href: '/mods', title: 'Mod Builder', body: 'Turn villagers in an existing game (Minecraft) into Smart NPCs. Design personas, download the mod config.' },
   { href: '/games', title: 'Game Builder', body: 'Describe a small game. Agents build the map, NPCs and quests, all powered by the Smart NPC brain.' },
+  { href: '/absurd-villagers', title: 'Use case: ABSURD VILLAGER BREEDING', body: 'A Minecraft mod built on the library: villagers with family trees whose breeding conversations get more absurd as the tree tangles. Try it in the browser.' },
   { href: '/lab', title: 'Simulation Lab', body: 'Simulated players stress-test NPCs, mods and games for bugs, and check that identity never changes behaviour.' },
 ];
 
