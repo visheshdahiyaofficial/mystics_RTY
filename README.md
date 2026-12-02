@@ -33,6 +33,10 @@ This needs an agent harness, not just a prompt. The game logic has to stay deter
 | **Game Builder** (`/games`) | Describe a small game; agents generate a validated map, NPCs and quests, playable in the browser, with every NPC driven by the harness. | Sehaj | 🚧 in progress |
 | **Simulation Lab** (`/lab`) | Simulated players (friendly, aggressive, trader, thief, intimidator, fuzzer) stress-test an NPC, a mod config or a generated game. Reports bugs and a bias report. | Sehaj | 🚧 in progress |
 
+### NPC memory library for game developers
+
+The engine is packaged as **[`@mystics/smart-npc`](packages/smart-npc)**, so other developers can drop Smart NPCs into their own games: `createNpcBrain()` → `brain.react(npc, player, 'hit')` → reaction, line, game action and updated memory. It runs offline by default and can use any OpenAI-compatible LLM (for example a local Llama via Ollama). The Game Builder and the Minecraft mod use this same engine. See [`packages/smart-npc/README.md`](packages/smart-npc/README.md) and [`examples/village.js`](packages/smart-npc/examples/village.js).
+
 ### 12 reaction types
 
 | Reaction | Fires when |

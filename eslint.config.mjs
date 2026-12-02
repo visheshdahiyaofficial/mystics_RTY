@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Compiled library output and its plain-Node CommonJS example.
+    "packages/smart-npc/dist/**",
+    "packages/smart-npc/examples/**",
   ]),
 ]);
 

@@ -1,0 +1,17 @@
+{
+  "name": "@mystics/smart-npc",
+  "version": "0.1.0",
+  "description": "NPC memory + reaction library: NPCs that size up strangers, take offence, back off when cornered and remember players. Deterministic rules, optional LLM lines, guardrails, bias-tested.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "README.md", "examples"],
+  "keywords": ["npc", "game", "ai", "memory", "dialogue", "gamedev", "roadtoycmu"],
+  "repository": { "type": "git", "url": "https://github.com/visheshdahiyaofficial/mystics_RTY", "directory": "packages/smart-npc" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "zod": "^4.6.7" },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  }
+}

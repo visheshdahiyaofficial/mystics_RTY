@@ -7,3 +7,6 @@ export { createMemoryStore, emptyMemory, memoryKey, type MemoryStore } from './m
 export { MockProvider, getLlm, type LlmProvider } from './llm';
 export { reactRequestSchema, npcPersonaSchema, playerStateSchema, gameEventSchema } from './schema';
 export { PRESET_NPCS, SAMPLE_PLAYER } from './presets';
+export { createNpcBrain, openAICompatible, type NpcBrain, type NpcBrainOptions } from './brain';
+export { applyEvent } from './memory';
+export { type ChatMessage } from './llm';
