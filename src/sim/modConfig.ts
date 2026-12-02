@@ -1,5 +1,6 @@
 // Reads NPC personas out of a Minecraft mod config.yml. The parser is lenient
-// because the plugin's config format may still change: it accepts `npcs:` as a
+// because the plugin's config format may still change: it accepts `personas:` (the
+// plugin and Mod Builder format) or `npcs:`, as a
 // list or a map, and reactions as a list or as `reaction: true/false`.
 import { parse } from 'yaml';
 import type { NpcPersona, ReactionId } from '../core/types';
@@ -13,13 +14,13 @@ export function personasFromModConfig(text: string): { personas: NpcPersona[]; w
   let doc: unknown;
   try { doc = parse(text); } catch (e) { return { personas: [], warnings: [`YAML error: ${e instanceof Error ? e.message : e}`] }; }
   const root = (doc ?? {}) as Record<string, unknown>;
-  const rawNpcs = root.npcs ?? root.NPCs ?? root.villagers;
+  const rawNpcs = root.personas ?? root.npcs ?? root.NPCs ?? root.villagers;
   const globalReactions = readReactions(root.reactions ?? root.enabledReactions, warnings, 'global');
   let entries: [string, Record<string, unknown>][] = [];
   if (Array.isArray(rawNpcs)) entries = rawNpcs.map((n, i) => [String((n as Record<string, unknown>)?.id ?? `npc-${i + 1}`), (n ?? {}) as Record<string, unknown>]);
   else if (rawNpcs && typeof rawNpcs === 'object') entries = Object.entries(rawNpcs as Record<string, Record<string, unknown>>);
   if (!entries.length) {
-    warnings.push('no `npcs:` section found; using one default villager with the global settings');
+    warnings.push('no `personas:` (or `npcs:`) section found; using one default villager with the global settings');
     entries = [['villager', {}]];
   }
   const personas = entries.map(([id, n]) => {
@@ -50,7 +51,7 @@ function readReactions(v: unknown, warnings: string[], where: string): ReactionI
 export const SAMPLE_MOD_CONFIG = `# Smart NPC plugin config (example)
 worldContext: "A Minecraft plains village"
 reactions: [stranger, offensive, defensive, friendly, grateful, suspicious, fearful, trade, rival, curious, farewell, recognition]
-npcs:
+personas:
   - id: armorer
     name: Bram
     role: armorer

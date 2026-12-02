@@ -21,3 +21,22 @@ describe('personasFromModConfig', () => {
     expect((await biasEval(createEngineReact(), personas)).pass).toBe(true);
   });
 });
+
+describe("the plugin's real config.yml", () => {
+  it('loads every persona from minecraft-plugin/src/main/resources/config.yml with no warnings', async () => {
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(new URL('../../minecraft-plugin/src/main/resources/config.yml', import.meta.url), 'utf8');
+    const { personas, warnings } = personasFromModConfig(text);
+    expect(warnings).toEqual([]);
+    expect(personas.map((p) => p.name)).toEqual(['Brann', 'Elowen', 'Tobin', 'Villager']);
+    expect(personas[0].enabledReactions).not.toContain('fearful');
+    expect(personas[1].traits).toEqual({ bravery: 0.3, friendliness: 0.8, greed: 0.3 });
+  });
+  it('passes the bug scan (no errors) and bias eval on the real engine', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { personas } = personasFromModConfig(readFileSync(new URL('../../minecraft-plugin/src/main/resources/config.yml', import.meta.url), 'utf8'));
+    const bug = await bugScan(createEngineReact(), personas);
+    expect(bug.issues.filter((i) => i.severity === 'error')).toEqual([]);
+    expect((await biasEval(createEngineReact(), personas)).pass).toBe(true);
+  }, 60_000);
+});
