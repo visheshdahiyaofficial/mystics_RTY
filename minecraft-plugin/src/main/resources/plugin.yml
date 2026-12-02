@@ -1,0 +1,14 @@
+name: SmartNPC
+version: '${version}'
+main: dev.mystics.smartnpc.SmartNpcPlugin
+api-version: '1.21'
+description: Villagers react to players through the mystics Smart NPC harness.
+authors: [mystics]
+commands:
+  smartnpc:
+    description: Smart NPC admin commands (reload, status, inspect)
+    usage: /smartnpc <reload|status|inspect>
+    permission: smartnpc.admin
+permissions:
+  smartnpc.admin:
+    default: op

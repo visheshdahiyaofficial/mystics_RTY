@@ -1,0 +1,71 @@
+# Smart NPC — Minecraft (Paper 1.21) mod for the mystics harness.
+# Generate this file from the Mod Builder (/mods) or edit it by hand.
+
+# Base URL of the Smart NPC web app. The plugin POSTs to {apiUrl}/api/npc/react
+apiUrl: "http://localhost:3000"
+
+# Identifies this server to the harness so NPC memory is kept per world.
+worldId: "minecraft-demo"
+
+# Seconds to wait for the API before giving up (the game never waits on it).
+requestTimeoutSeconds: 10
+
+# Minimum seconds between two API calls for the same player.
+cooldownSeconds: 3
+
+# 'threaten' fires when a player holds a sword/axe this close to a hurt or cornered villager.
+threatenRadius: 4
+# Villager counts as "hurt" below this fraction of its max health.
+lowHealthFraction: 0.5
+
+# Players within this many blocks of the villager see its line in chat.
+hearingRadius: 16
+
+# Item a villager hands over when the harness returns the 'give_item' action.
+giftItem: BREAD
+
+# Show the chosen reaction and source (llm/fallback) in the action bar.
+debug: true
+
+# NPC personas, in the NpcPersona shape of src/core/types.ts.
+# traits are 0..1. enabledReactions limits what this NPC may do.
+personas:
+  - id: blacksmith
+    name: Brann
+    role: village blacksmith
+    personality: gruff, proud of his work, protective of the village
+    traits: { bravery: 0.8, friendliness: 0.4, greed: 0.6 }
+    enabledReactions: [stranger, offensive, defensive, friendly, grateful, suspicious, trade, rival, farewell, recognition]
+    worldContext: A small plains village in Minecraft. Iron golems guard it.
+  - id: librarian
+    name: Elowen
+    role: village librarian
+    personality: curious, soft-spoken, loves rare books and enchantments
+    traits: { bravery: 0.3, friendliness: 0.8, greed: 0.3 }
+    enabledReactions: [stranger, defensive, friendly, grateful, suspicious, fearful, trade, curious, farewell, recognition]
+    worldContext: A small plains village in Minecraft. Iron golems guard it.
+  - id: farmer
+    name: Tobin
+    role: village farmer
+    personality: cheerful, chatty, worried about crops and zombies
+    traits: { bravery: 0.4, friendliness: 0.9, greed: 0.2 }
+    enabledReactions: [stranger, defensive, friendly, grateful, suspicious, fearful, trade, curious, farewell, recognition]
+    worldContext: A small plains village in Minecraft. Iron golems guard it.
+  - id: villager
+    name: Villager
+    role: villager
+    personality: cautious but polite
+    traits: { bravery: 0.5, friendliness: 0.6, greed: 0.4 }
+    enabledReactions: [stranger, offensive, defensive, friendly, grateful, suspicious, fearful, trade, rival, curious, farewell, recognition]
+    worldContext: A small plains village in Minecraft. Iron golems guard it.
+
+# Villager profession (Minecraft key, upper case) -> persona id. 'default' covers the rest.
+professions:
+  ARMORER: blacksmith
+  WEAPONSMITH: blacksmith
+  TOOLSMITH: blacksmith
+  LIBRARIAN: librarian
+  CARTOGRAPHER: librarian
+  FARMER: farmer
+  FISHERMAN: farmer
+  default: villager
