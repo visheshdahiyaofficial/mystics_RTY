@@ -86,7 +86,7 @@ export async function generateLine(
     try {
       const raw = await llm.complete(messages, { json: true, temperature: 0.8 - attempt * 0.2 });
       const line = parseLine(raw);
-      trace.push({ step: 'generate', detail: `${llm.name} attempt ${attempt + 1}: "${line}"` });
+      trace.push({ step: 'generate', detail: `${llm.name}${llm.model ? ` (${llm.model})` : ''} attempt ${attempt + 1}: "${line}"` });
       const check = validateLine(line, reaction);
       if (check.ok) {
         trace.push({ step: 'validate', detail: 'passed: length, safety, no protected traits, tone fits' });

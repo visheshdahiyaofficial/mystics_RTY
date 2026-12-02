@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { resolveGroqModel } from '@/core/groqModels';
 import type { NpcPersona } from '@/core/types';
 import { checkPrompt, validatePersona } from '@/app/mods/_lib/persona';
 import { ALL_REACTIONS } from '@/app/mods/_lib/minecraft';
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
       { status: 503 },
     );
   }
-  const model = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+  const model = await resolveGroqModel(key, process.env.GROQ_MODEL || undefined, 'small');
 
   const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
     { role: 'system', content: SYSTEM },

@@ -1,5 +1,6 @@
 // Minimal server-side client for an OpenAI-compatible chat API (Groq free tier by default).
 // Never import this from client components: it reads the API key from the environment.
+import { resolveGroqModel } from '../core/groqModels';
 export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string }
 
 export function llmConfigured() {
@@ -11,7 +12,7 @@ export async function chatJson(messages: ChatMessage[], opts: { temperature?: nu
   if (!key) throw new Error('AI unavailable: GROQ_API_KEY is not set');
   const base = process.env.GROQ_BASE_URL ?? 'https://api.groq.com/openai/v1';
   // Game specs need a bigger model than NPC lines (GROQ_MODEL is tuned for short lines).
-  const model = process.env.GAMESPEC_MODEL ?? 'llama-3.3-70b-versatile';
+  const model = await resolveGroqModel(key, process.env.GAMESPEC_MODEL ?? 'llama-3.3-70b-versatile', 'large');
   const res = await fetch(`${base}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },

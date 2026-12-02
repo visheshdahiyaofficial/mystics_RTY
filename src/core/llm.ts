@@ -1,3 +1,5 @@
+import { resolveGroqModel } from './groqModels';
+
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;
@@ -5,6 +7,8 @@ export interface ChatMessage {
 
 export interface LlmProvider {
   name: string;
+  /** Model actually used (resolved on first call for Groq). */
+  model?: string;
   complete(messages: ChatMessage[], opts?: { temperature?: number; json?: boolean }): Promise<string>;
 }
 
@@ -13,12 +17,23 @@ class OpenAICompatible implements LlmProvider {
   constructor(
     public name: string,
     private baseUrl: string,
-    private model: string,
+    public model: string,
     private apiKey?: string,
     private timeoutMs = 8000,
+    private resolve?: () => Promise<string>,
   ) {}
 
+  private resolved = false;
+  async ensureModel() {
+    if (this.resolve && !this.resolved) {
+      this.model = await this.resolve();
+      this.resolved = true;
+    }
+    return this.model;
+  }
+
   async complete(messages: ChatMessage[], opts: { temperature?: number; json?: boolean } = {}) {
+    await this.ensureModel();
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
     try {
@@ -76,11 +91,14 @@ export function getLlm(): LlmProvider {
   }
   const key = process.env.GROQ_API_KEY;
   if (key && (provider === 'groq' || provider === 'auto')) {
+    const preferred = process.env.GROQ_MODEL || undefined;
     return new OpenAICompatible(
       'groq',
       'https://api.groq.com/openai/v1',
-      process.env.GROQ_MODEL ?? 'llama-3.1-8b-instant',
+      preferred ?? 'auto',
       key,
+      8000,
+      () => resolveGroqModel(key, preferred, 'small'),
     );
   }
   return new MockProvider();
