@@ -143,6 +143,39 @@ public final class SmartNpcPlugin extends JavaPlugin {
         getLogger().warning("Smart NPC API unavailable (" + cfg.apiUrl + "): " + root);
     }
 
+    /** Connectivity check: sends a synthetic 'approach' from a test player to the API and reports the reply. */
+    private void ping(CommandSender s) {
+        JsonObject npc = cfg.personas.values().stream().findFirst().map(JsonObject::deepCopy).orElse(null);
+        if (npc == null) {
+            s.sendMessage(Component.text("No personas configured.", NamedTextColor.RED));
+            return;
+        }
+        JsonObject player = com.google.gson.JsonParser.parseString("""
+                {"id":"smartnpc-ping","name":"PingTester","level":5,"health":20,"maxHealth":20,"reputation":0,
+                 "armorTier":1,"stats":{"kills":0,"trades":0},"recentActions":["ran /smartnpc ping"]}""").getAsJsonObject();
+        JsonObject event = new JsonObject();
+        event.addProperty("type", "approach");
+        JsonObject body = new JsonObject();
+        body.add("npc", npc);
+        body.add("player", player);
+        body.add("event", event);
+        body.addProperty("worldId", cfg.worldId + "-ping");
+        long t0 = System.currentTimeMillis();
+        s.sendMessage(Component.text("Pinging " + cfg.apiUrl + "/api/npc/react ...", NamedTextColor.GRAY));
+        api.react(cfg.apiUrl, body, cfg.timeoutSeconds).whenComplete((res, err) -> Bukkit.getScheduler().runTask(this, () -> {
+            long ms = System.currentTimeMillis() - t0;
+            if (err != null) {
+                Throwable root = err.getCause() != null ? err.getCause() : err;
+                s.sendMessage(Component.text("Smart NPC API unreachable after " + ms + " ms: " + root, NamedTextColor.RED));
+            } else {
+                s.sendMessage(Component.text("OK in " + ms + " ms -> " + npc.get("name").getAsString() + " ["
+                        + res.get("reaction").getAsString() + ", " + (res.has("action") ? res.get("action").getAsString() : "none")
+                        + ", " + (res.has("source") ? res.get("source").getAsString() : "?") + "]: "
+                        + res.get("line").getAsString(), NamedTextColor.GREEN));
+            }
+        }));
+    }
+
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] args) {
         String sub = args.length == 0 ? "status" : args[0].toLowerCase();
@@ -172,7 +205,8 @@ public final class SmartNpcPlugin extends JavaPlugin {
                         + PlayerStateBuilder.reputation(v, p.getUniqueId()) + " | memory: "
                         + (mem == null ? "none yet" : mem.toString()), NamedTextColor.AQUA));
             }
-            default -> s.sendMessage("/smartnpc <reload|status|inspect>");
+            case "ping" -> ping(s);
+            default -> s.sendMessage("/smartnpc <reload|status|inspect|ping>");
         }
         return true;
     }
