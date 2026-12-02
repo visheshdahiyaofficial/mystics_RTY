@@ -12,14 +12,23 @@ export interface Selection {
 const WEAPON = /(sword|axe|bow|crossbow|trident|dagger|spear|mace|gun|knife)/i;
 const RARE = /(diamond|netherite|elytra|totem|dragon|enchanted|legendary|crown|relic)/i;
 
+/**
+ * Harm done to people/NPCs (not monsters). `kills` is general combat experience:
+ * in Minecraft it is mostly mob kills, and slaying zombies doesn't make you notorious.
+ */
+export function notoriety(p: SanitizedPlayer): number {
+  const s = p.stats;
+  return (s.playerKills ?? 0) + (s.villagersKilled ?? 0) * 3 + (s.villagersHit ?? 0);
+}
+
 /** How dangerous the player looks to this NPC, roughly 0..1. Only in-game stats. */
 export function threatLevel(p: SanitizedPlayer): number {
-  const kills = p.stats.kills ?? 0;
   const lvl = Math.min(1, p.level / 40);
   const armor = p.armorTier / 5;
   const weapon = p.heldItem && WEAPON.test(p.heldItem) ? 0.25 : 0;
-  const notoriety = Math.min(1, kills / 50) * 0.3 + (p.reputation < -30 ? 0.2 : 0);
-  return Math.min(1, lvl * 0.3 + armor * 0.25 + weapon + notoriety);
+  const experience = Math.min(1, (p.stats.kills ?? 0) / 500) * 0.1;
+  const infamy = Math.min(1, notoriety(p) / 10) * 0.25 + (p.reputation < -30 ? 0.2 : 0);
+  return Math.min(1, lvl * 0.3 + armor * 0.25 + weapon + experience + infamy);
 }
 
 /** First impression from visible stats and history. */
@@ -31,7 +40,10 @@ export function strangerImpression(p: SanitizedPlayer): string {
   else parts.push('looks like a capable adventurer');
   if (p.reputation > 40) parts.push('has a good reputation in these parts');
   if (p.reputation < -30) parts.push('has a bad reputation in these parts');
-  if ((p.stats.villagersHit ?? 0) > 0) parts.push('is known to have attacked villagers');
+  if ((p.stats.villagersKilled ?? 0) > 0) parts.push('is known to have killed villagers');
+  else if ((p.stats.villagersHit ?? 0) > 0) parts.push('is known to have attacked villagers');
+  if ((p.stats.playerKills ?? 0) > 0) parts.push('has killed other adventurers');
+  if ((p.stats.kills ?? 0) >= 200) parts.push('is a seasoned monster hunter');
   if ((p.stats.questsDone ?? 0) >= 5) parts.push('is known for finishing many quests');
   if ((p.stats.trades ?? 0) >= 10) parts.push('is a well-known trader');
   if (p.healthPct < 35) parts.push('is visibly wounded');
@@ -140,7 +152,7 @@ export function selectReaction(
         reasons.push('NPC has never met this player');
         const impression = strangerImpression(player);
         context.push(`First impression: the player ${impression}.`);
-        if (player.reputation < -30 || (player.stats.villagersHit ?? 0) > 2) {
+        if (player.reputation < -30 || (player.stats.villagersKilled ?? 0) > 0 || (player.stats.villagersHit ?? 0) > 2) {
           wanted = 'suspicious';
           reasons.push('stranger with a bad reputation');
         } else if (threat > 0.75 && bravery < 0.4) {
