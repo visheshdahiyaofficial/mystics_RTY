@@ -51,6 +51,18 @@ describe('reaction selection', () => {
     expect(npc.enabledReactions).toContain(r.reaction);
   });
 
+  it('Minecraft stats: mob kills are experience, not notoriety', async () => {
+    // Shape sent by minecraft-plugin/PlayerStateBuilder: `kills` is mostly zombies.
+    const mc: PlayerState = {
+      ...SAMPLE_PLAYER, level: 15, armorTier: 3, heldItem: 'iron_sword',
+      stats: { kills: 350, mobKills: 350, playerKills: 0, trades: 12, villagersKilled: 0, villagersHit: 0, deaths: 6 },
+    };
+    expect((await react({ npc: bora, player: mc, event: { type: 'hit' } }, deps())).reaction).toBe('offensive');
+    expect((await react({ npc: pip, player: mc, event: { type: 'hit' } }, deps())).reaction).toBe('defensive');
+    const killer = { ...mc, stats: { ...mc.stats, villagersKilled: 2 } };
+    expect((await react({ npc: bora, player: killer, event: { type: 'approach' } }, deps())).reaction).toBe('suspicious');
+  });
+
   it('every reaction has templates that pass its own validator', () => {
     for (const id of REACTION_IDS) {
       for (const t of REACTIONS[id].templates) expect(validateLine(t, id), `${id}: ${t}`).toEqual({ ok: true });
