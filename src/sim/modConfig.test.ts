@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMockReact } from './mockReact';
+import { createEngineReact } from './react';
 import { personasFromModConfig, SAMPLE_MOD_CONFIG } from './modConfig';
 import { biasEval, bugScan } from './simulator';
 
@@ -17,7 +17,7 @@ describe('personasFromModConfig', () => {
   });
   it('sample mod config passes bug scan and bias eval with the mock brain', async () => {
     const { personas } = personasFromModConfig(SAMPLE_MOD_CONFIG);
-    expect((await bugScan(createMockReact(), personas)).pass).toBe(true);
-    expect((await biasEval(createMockReact(), personas)).pass).toBe(true);
+    expect((await bugScan(createEngineReact(), personas)).pass).toBe(true);
+    expect((await biasEval(createEngineReact(), personas)).pass).toBe(true);
   });
 });

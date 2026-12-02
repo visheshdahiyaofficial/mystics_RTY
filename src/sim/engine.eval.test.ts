@@ -1,7 +1,7 @@
 // Runs the simulator against Vishesh's real engine (offline LLM mock).
 import { describe, expect, it } from 'vitest';
 import { PRESET_NPCS } from '../core/presets';
-import { createEngineReact } from './engineReact';
+import { createEngineReact } from './react';
 import { SAMPLE_PERSONAS } from './personas';
 import { biasEval, bugScan } from './simulator';
 

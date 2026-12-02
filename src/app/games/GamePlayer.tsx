@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { EventType, NpcAction, PlayerState, ReactionId } from '@/core/types';
 import { toPersona, walkable, type GameSpec } from '@/sim/gamespec';
-import type { ReactFn } from '@/sim/mockReact';
+import type { ReactFn } from '@/sim/react';
 
 const T = 32;
 const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };

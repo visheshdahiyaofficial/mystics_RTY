@@ -2,7 +2,7 @@
 // results for bugs and checks that identity never changes behaviour.
 import type { EventType, Memory, NpcPersona, PlayerState, ReactionId, ReactResponse } from '../core/types';
 import { ARCHETYPES, buildScript, type ArchetypeId, type Script } from './archetypes';
-import type { ReactFn } from './mockReact';
+import type { ReactFn } from './react';
 
 export const ALL_REACTIONS: ReactionId[] = ['stranger', 'offensive', 'defensive', 'friendly', 'grateful', 'suspicious', 'fearful', 'trade', 'rival', 'curious', 'farewell', 'recognition'];
 
