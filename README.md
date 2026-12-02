@@ -135,7 +135,8 @@ curl -X POST http://localhost:3000/api/npc/react -H 'content-type: application/j
              "armorTier":4,"heldItem":"diamond_sword","stats":{"kills":40},"recentActions":[]},
   "event": {"type":"threaten"}
 }'
-# -> {"reaction":"defensive","action":"flee","line":"Easy now! Put that away, I want no trouble.", "memory":{...}, "trace":[...]}
+# -> {"reaction":"defensive","action":"flee","line":"Stay back! I'll give you what you want, just stay back.","memory":{...},"trace":[...]}
+#    (reaction and action are deterministic; the line's wording varies)
 ```
 
 **Minecraft plugin:** see [`minecraft-plugin/README.md`](minecraft-plugin/README.md). _TODO (Arpit): jar download + install steps._
