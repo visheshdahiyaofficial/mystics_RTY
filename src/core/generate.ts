@@ -15,6 +15,7 @@ function systemPrompt(): string {
     '- Refer to the player only as {player} (literally) if you use their name.',
     '- Base the reaction ONLY on in-game actions, stats and memory given. Never mention or guess gender, religion, caste, race, region, age or disability.',
     '- No real-world facts, links, slurs or threats of real-world harm. Game-world threats like calling the guards are fine.',
+    '- Never invent past events. Only refer to things listed under Memory or Recent actions; if there is no memory, do not claim to know the player.',
     '- Reply as JSON: {"line": "..."}',
   ].join('\n');
 }
