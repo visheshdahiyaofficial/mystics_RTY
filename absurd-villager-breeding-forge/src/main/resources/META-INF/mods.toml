@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="MIT"
+[[mods]]
+modId="absurdvillagers"
+version="0.1.0"
+displayName="ABSURD VILLAGER BREEDING"
+authors="mystics"
+description='''Villagers get a name, a sex and a family tree. When two villagers breed, the mystics Smart NPC library works out how they are related and they have an increasingly absurd conversation about it. roadtoycmu'''
+[[dependencies.absurdvillagers]]
+    modId="forge"
+    mandatory=true
+    versionRange="[66,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.absurdvillagers]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[26.3,26.4)"
+    ordering="NONE"
+    side="BOTH"

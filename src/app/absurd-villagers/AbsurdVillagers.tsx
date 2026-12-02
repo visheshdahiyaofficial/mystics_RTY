@@ -81,7 +81,7 @@ export default function AbsurdVillagers() {
       <Link href="/" className="text-sm text-zinc-500 hover:text-amber-600">← Smart NPC harness</Link>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight">ABSURD VILLAGER BREEDING</h1>
       <p className="mt-2 max-w-3xl text-zinc-600 dark:text-zinc-400">
-        A use case built on the Smart NPC library: a Minecraft (Paper 26.3) mod where every villager has a sex and a family tree.
+        A use case built on the Smart NPC library: a Minecraft mod (Paper 26.3 plugin and Forge 26.3 mod) where every villager has a sex and a family tree.
         When two villagers breed, the library works out how they are related and they talk about it in speech bubbles,
         getting more absurd the more tangled the tree gets. Try it here: breed villagers, then breed their children.
       </p>
@@ -158,7 +158,7 @@ export default function AbsurdVillagers() {
             ))}
           </div>
           <div className="mt-6 border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
-            <h2 className="font-semibold">Get the Minecraft mod</h2>
+            <h2 className="font-semibold">Get the Minecraft mods</h2>
             <p className="mt-1 text-zinc-600 dark:text-zinc-400">
               Paper 26.3 plugin. Drop the jar into <code>plugins/</code>; villagers get names, ♂/♀ and a saved family tree, and
               <code> /avb tree</code> shows a villager&apos;s parents and grandparents.
@@ -169,8 +169,17 @@ export default function AbsurdVillagers() {
             >
               Download AbsurdVillagerBreeding-0.1.0.jar
             </a>
-            <span className="text-zinc-500"> · </span>
+            <span className="text-zinc-500"> (Paper) · </span>
             <a className="text-amber-600 underline" href="https://github.com/visheshdahiyaofficial/mystics_RTY/tree/main/absurd-villager-breeding">source</a>
+            <br />
+            <a
+              className="mt-1 inline-block text-amber-600 underline"
+              href="https://github.com/visheshdahiyaofficial/mystics_RTY/raw/main/absurd-villager-breeding-forge/release/AbsurdVillagerBreeding-Forge-26.3-0.1.0.jar"
+            >
+              Download the Forge 26.3 mod
+            </a>
+            <span className="text-zinc-500"> · </span>
+            <a className="text-amber-600 underline" href="https://github.com/visheshdahiyaofficial/mystics_RTY/tree/main/absurd-villager-breeding-forge">source</a>
           </div>
         </aside>
       </div>
